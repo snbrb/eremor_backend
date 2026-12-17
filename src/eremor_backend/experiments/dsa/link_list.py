@@ -118,6 +118,21 @@ class LinkedList:
             return temp
 
 
+    def reverse(self):
+        temp = self.head
+        self.head = self.tail
+        self.tail = temp
+        after = temp.next if temp is not None else None
+        before = None
+        for _ in range(self.length):
+            if after is not None and temp is not None:
+                after = temp.next
+            if temp is not None:
+                temp.next = before
+            before = temp
+            temp = after
+
+
 
 
 
