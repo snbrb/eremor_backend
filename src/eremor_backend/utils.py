@@ -1,18 +1,17 @@
 import math
 
 def dot_product(a: list[float], b: list[float]) -> float:
-    norm_a = normalize(a)
-    norm_b = normalize(b)
+   
 
     #validate both vectors have the same length
-    if len(norm_a) != len(norm_b):
+    if len(a) != len(b):
         raise ValueError("Vectors must be of the same length")
     
     #dot product of two vectors
     result = 0.0
 
     #use zip to iterate over both vectors simultaneously for better readability and performance
-    for x, y in zip(norm_a, norm_b):
+    for x, y in zip(a, b):
         result += x * y
     return result
 
@@ -35,7 +34,7 @@ def normalize(a: list[float]) -> list[float]:
 
 def cosine_similarity(a: list[float], b: list[float]) -> float:
     #cosine similarity of two vectors
-    dot_prod = dot_product(a, b)
+    dot_prod = dot_product(normalize(a), normalize(b))
     mag_a = magnitude(a)
     mag_b = magnitude(b)
 

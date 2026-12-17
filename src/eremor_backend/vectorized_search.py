@@ -1,6 +1,6 @@
 from eremor_backend.embeddings import get_embeddings
 from eremor_backend.utils import dot_product
-
+import numpy as np
 
 #data for testing the semantic search functionality
 documents = [
@@ -20,29 +20,23 @@ documents = [
 def indexed_documents(documents: list[str]):
     #get embeddings for the documents
     embeddings = get_embeddings(documents)
-    #store the documents and their corresponding embeddings in memory.
-    #big O for the document and embedding indexing is O(n) where n is the number of documents
-    #it does not depend on the length of the documents or the size of the embeddings, as we are simply storing them in a list of tuples.
-    indexed_docs = list(zip(documents, embeddings))
-    return indexed_docs
+    return np.array(embeddings, dtype=np.float32)
 
 
-def search(query: str, indexed_docs: list[tuple[str, list[float]]], top_k: int = 3,  min_similarity: float = 0.2):
-    #get embedding for the query
-    #get_embeddings returns a list of embeddings, so we take the first element to 
-    #get the embedding for the query
+def search(query: str, 
+           documents: list[str],
+           document_embeddings: np.ndarray,
+           top_k: int = 3,  
+           min_similarity: float = 0.2):
+    
     query_embedding = get_embeddings([query])[0]
+    
+    scores = document_embeddings @ query_embedding  #dot_product(query_embedding, emb)
+    
+    print(np.shape(scores))
 
-    #iterate through the indexed documents and compute the cosine 
-    #similarity between the query embedding and each document embedding
-    similarities = []
-    for doc, emb in indexed_docs:
-        similarity = dot_product(query_embedding, emb)
-        if similarity >= min_similarity:
-            similarities.append((doc, similarity))
-
+    similarities = [(doc, score) for doc, score in zip(documents, scores) if score >= min_similarity]
     similarities.sort(key=lambda x: x[1], reverse=True)
-    top_results = similarities[:top_k]
     return similarities[:top_k]
 
 
@@ -51,17 +45,14 @@ def main():
     indexed_docs = indexed_documents(documents)
     
     #test the semantic search functionality with a sample query
-    query = "How to reset my password"
-    top_results =   search(query, indexed_docs)
+    query = "i am hungry"
 
     queries = [
-        "I forgot my password",
-        "How can I learn backend development?",
-        "What should I cook for dinner?"
+        "i am hungry",
     ]
 
     for query in queries:
-        results = search(query, indexed_docs)
+        results = search(query, documents, indexed_docs)
         print(query)
         print(results)  
 
