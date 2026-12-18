@@ -1,5 +1,5 @@
 #from followed by file name import then method or class name
-from eremor_backend.embeddings import get_embeddings
+from eremor_backend.features.search_engine.embeddings import get_embeddings
 from eremor_backend.utils import cosine_similarity, magnitude, normalize, dot_product, euclidean_distance
 
 

@@ -1,4 +1,4 @@
-from eremor_backend.embeddings import get_embeddings
+from eremor_backend.features.search_engine.embeddings import get_embeddings
 from eremor_backend.utils import dot_product
 import numpy as np
 

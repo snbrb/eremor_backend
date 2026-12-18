@@ -1,5 +1,0 @@
-history = [task]
-while model_wants_to_continue(history):
-    tool_call = model.next_step(history)  # the model decides
-    result = run(tool_call)               # the harness acts
-    history += [tool_call, result]
