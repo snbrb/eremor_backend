@@ -2,21 +2,10 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
 from langchain_core.output_parsers import StrOutputParser
-from .models.voilations import ReviewResult
-
+from .models.violations import ReviewResult
+from typing import cast 
 load_dotenv()
 
-template = ChatPromptTemplate.from_messages([
-    ("system", "You are a senior {language} developer."),
-    ("human", "Explain {topic} in simple words.")
-])
-
-prompt = template.invoke({
-    "language": "Python",
-    "topic": "Dependency injection"
-})
-
-print(prompt)
 
 model = ChatOpenAI(model="gpt-6-luna")
 
@@ -33,33 +22,26 @@ review_template = ChatPromptTemplate.from_messages([
     ("human", "Review the following code:\n{code}")
 ])
 
-chain = review_template | model | StrOutputParser()
+chain = review_template | structured_model
 
-# review_prompt = review_template.invoke(input={
-#     "language": "Typescript",
-#     "code": "const a:any = 78.34",
-#     "rules": [
-#         "Never use any for variable type"
-#     ]
-# })
 
-response = chain.invoke(input={
-    "language": "Typescript",
-    "code": "const a:any = 78.34",
-    "rules": [
-        "Never use any for variable type"
-    ]
-})
+def format_rules(rules: list[str]) -> str:
+    return "\n".join(f"- {rule}" for rule in rules)
 
-print(response)
-print('\n\n\n\n')
 
-response = chain.invoke(input={
-    "language": "dart",
-    "code": "final String a = 'bilal';  var b = 3;",
-    "rules": [
-        "declare every variable with type "
-    ]
-})
+responses = cast( list[ReviewResult], chain.batch([
+    {
+        "language": "TypeScript",
+        "code": "const a: any = 78.34",
+        "rules": format_rules(["Never use any as a variable type"]),
+    },
+    {
+        "language": "Dart",
+        "code": "final String a = 'bilal'; var b = 3;",
+        "rules": format_rules(["Declare every variable with an explicit type"]),
+    },
+]) ) 
 
-print(response)
+for response in responses:
+    print(response.passed
+    )
