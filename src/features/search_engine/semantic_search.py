@@ -1,6 +1,6 @@
 #from followed by file name import then method or class name
-from eremor_backend.features.search_engine.embeddings import get_embeddings
-from eremor_backend.utils import cosine_similarity, magnitude, normalize, dot_product, euclidean_distance
+from .embeddings import get_embeddings
+from .utils import cosine_similarity, magnitude, normalize, dot_product, euclidean_distance
 
 
 #data for testing the semantic search functionality
@@ -28,7 +28,7 @@ def index_documents(documents: list[str]):
     return indexed_docs
 
 
-def search(query: str, indexed_docs: list[tuple[str, list[float]]], top_k: int = 3,  min_similarity: float = 0.2):
+def retrieve(query: str, indexed_docs: list[tuple[str, list[float]]], top_k: int = 3,  min_similarity: float = 0.2):
     #get embedding for the query
     #get_embeddings returns a list of embeddings, so we take the first element to 
     #get the embedding for the query
@@ -44,7 +44,6 @@ def search(query: str, indexed_docs: list[tuple[str, list[float]]], top_k: int =
             similarities.append((doc, similarity))
 
     similarities.sort(key=lambda x: x[1], reverse=True)
-    top_results = similarities[:top_k]
     return similarities[:top_k]
 
    
@@ -56,7 +55,7 @@ def main():
     
     #test the semantic search functionality with a sample query
     query = "How to reset my password"
-    top_results =   search(query, indexed_docs)
+    top_results =   retrieve(query, indexed_docs)
 
     # print("Top Results:")
     # for doc, similarity in top_results:
@@ -70,7 +69,7 @@ def main():
     ]
 
     for query in queries:
-        results = search(query, indexed_docs)
+        results = retrieve(query, indexed_docs)
         print(query)
         print(results)
 

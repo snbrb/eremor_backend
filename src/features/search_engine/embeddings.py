@@ -1,14 +1,13 @@
 from sentence_transformers import SentenceTransformer
-from  eremor_backend.utils import magnitude, normalize, cosine_similarity, euclidean_distance, dot_product 
+from .utils import magnitude, normalize, cosine_similarity, euclidean_distance, dot_product 
 
-model = SentenceTransformer(
+transformer_model = SentenceTransformer(
         "sentence-transformers/all-MiniLM-L6-v2",
         local_files_only=True
     )
 
 def get_embeddings(sentences: list[str]) -> list[list[float]]:
-   
-    embeddings = model.encode(
+    embeddings = transformer_model.encode(
         sentences,
         normalize_embeddings=True
     )
