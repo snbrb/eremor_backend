@@ -4,18 +4,14 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "bilalgodesto", email = "bilal@godesto.com" }
+    { name = "bilalrabbi", email = "bilalrabbi@gmail.com" }
 ]
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.167.0",
+    "langchain>=1.7.1",
+    "langchain-openai>=1.8.11",
+    "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",
     "uvicorn[standard]>=0.56.0",
 ]
-
-[project.scripts]
-eremor-backend = "eremor_backend:main"
-
-[build-system]
-requires = ["uv_build>=0.13.10,<0.14.0"]
-build-backend = "uv_build"
