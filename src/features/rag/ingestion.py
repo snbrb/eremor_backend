@@ -7,10 +7,6 @@ from constants import KNOWLEDGE_DIR
 
 
 
-
-
-
-
 def load_documents() -> list[Document]:
     documents = []
     for file_path in KNOWLEDGE_DIR.glob("*.md"):
@@ -26,7 +22,7 @@ def load_documents() -> list[Document]:
             documents.append(document)
         
             
-    return split_documents(documents=documents)
+    return documents
 
 def split_documents(documents: list[Document]) -> list[Document]:
         splitter = RecursiveCharacterTextSplitter(
@@ -34,10 +30,4 @@ def split_documents(documents: list[Document]) -> list[Document]:
             chunk_overlap=50
         )
         return splitter.split_documents(documents)
-
-
-docs = load_documents();
-for doc in docs:
-     print(doc.metadata)
-     print(doc.page_content.title)
 

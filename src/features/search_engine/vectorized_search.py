@@ -1,5 +1,5 @@
-from eremor_backend.features.search_engine.embeddings import get_embeddings
-from eremor_backend.utils import dot_product
+from ..search_engine.embeddings import get_embeddings
+from .utils import dot_product
 import numpy as np
 
 #data for testing the semantic search functionality
