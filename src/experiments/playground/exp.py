@@ -1,5 +1,5 @@
 import numpy as np
-from  utils import dot_product, cosine_similarity, magnitude, normalize, euclidean_distance
+from  features.search_engine.utils import dot_product, cosine_similarity, magnitude, normalize, euclidean_distance
 
 def calculate_centroid(vectors: np.ndarray) -> np.ndarray:
     return np.mean(vectors, axis=0)
