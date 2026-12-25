@@ -18,7 +18,7 @@ class ReviewResult(BaseModel):
 vector_store = create_store()
 
 
-def get_rules(source: str) -> str:
+def get_rules2(source: str) -> str:
     result = vector_store.get(
         where={"source": source},
         include=["documents"]
