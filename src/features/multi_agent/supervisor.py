@@ -1,8 +1,9 @@
 from typing import TypedDict, Literal, cast
 from langgraph.graph import StateGraph, START, END
+from langgraph.types import RetryPolicy
 from ..langchain.utils.shared import model
 from pydantic import BaseModel
-from .agents import architect_agent, testing_agent, developer_agent,run_agent
+from .agents import architect_agent, developer_agent, run_agent, run_review, ReviewResult
 
 
 # Modify your existing implementation:
@@ -14,15 +15,21 @@ from .agents import architect_agent, testing_agent, developer_agent,run_agent
 
 class SupervisorState(TypedDict):
     task: str
+    requires_code: bool  # True for implementation tasks
     design: str
     code: str
-    review: str
+    review: ReviewResult | None
     next_node: str
     attempts: int
     max_attempts: int
     code_version: int 
     reviewed_version: int 
-    status: str  # "completed" or "limit_reached"
+    status: Literal[
+            "pending",
+            "completed",
+            "limit_reached",
+            "failed"
+        ]
 
 
 
@@ -39,12 +46,31 @@ class RoutingDecision(BaseModel):
 routing_model = model.with_structured_output(RoutingDecision)
 
 
+def is_approved(state: SupervisorState) -> bool:
+    review = state["review"]
+
+    return (
+        bool(state["code"])
+        and state["code_version"] > 0
+        and review is not None
+        and state["code_version"] == state["reviewed_version"]
+        and review.approved
+        and not review.blocking_issues
+    )
+
 def choose_next(state: SupervisorState) -> RoutingDecision:
     # New code must be reviewed first, so there is nothing to ask the LLM
     if state["code_version"] > state["reviewed_version"]:
         return RoutingDecision(
             next_node="tester",
             reason=f"Code version {state['code_version']} has not been reviewed"
+        )
+
+    # Approved code is done. Suggestions don't trigger another revision
+    if is_approved(state):
+        return RoutingDecision(
+            next_node="finish",
+            reason=f"Code version {state['code_version']} is approved"
         )
 
     decision = cast(RoutingDecision, routing_model.invoke(
@@ -70,10 +96,17 @@ def choose_next(state: SupervisorState) -> RoutingDecision:
 
         Choose the next specialist.
         If the review reports problems, request a revision.
-        Code changed after the last review must be reviewed again.
-        Select "finish" when the latest code has passed review.
+        Suggestions are optional and are not a reason to revise.
+        Select "finish" only when all required work is done.
         """
     ))
+
+    # An implementation task can't finish without an approved review
+    if decision.next_node == "finish" and state["requires_code"]:
+        return RoutingDecision(
+            next_node="developer",
+            reason="Cannot finish: there is no approved code yet"
+        )
 
     return decision
 
@@ -120,6 +153,7 @@ def developer_node(state: SupervisorState) -> dict:
         Design: {state["design"]}
         Previous code: {state["code"]}
         Review feedback: {state["review"]}
+        Fix every problem. Suggestions are optional.
 
         There is no repository to read. This is a new, standalone project.
         Reply with the complete code itself.
@@ -131,8 +165,7 @@ def developer_node(state: SupervisorState) -> dict:
 
 
 def test_node(state: SupervisorState) -> dict:
-    review = run_agent(
-        testing_agent,
+    review = run_review(
         f"""
         Task: {state["task"]}
         Design: {state["design"]}
@@ -149,12 +182,18 @@ def route(state: SupervisorState) -> str:
     return state["next_node"]
 
 
+retry_policy = RetryPolicy(
+    max_attempts=3,  # total tries, including the first one
+    initial_interval=1.0,
+    backoff_factor=2.0
+)
+
 builder = StateGraph(SupervisorState)
 
 builder.add_node("supervisor", supervisor)
-builder.add_node("architect", architect_node)
-builder.add_node("developer", developer_node)
-builder.add_node("tester", test_node)
+builder.add_node("architect", architect_node, retry_policy=retry_policy)
+builder.add_node("developer", developer_node, retry_policy=retry_policy)
+builder.add_node("tester", test_node, retry_policy=retry_policy)
 
 builder.add_edge(START, "supervisor")
 
@@ -178,18 +217,21 @@ graph = builder.compile()
 
 
 if __name__ == "__main__":
-    result = graph.invoke({
+    initial_state = cast(SupervisorState, {
         "task": "Implement a user registration API using FastAPI",
+        "requires_code": True,
         "design": "",
         "code": "",
-        "review": "",
+        "review": None,
         "next_node": "",
         "attempts": 0,
         "max_attempts": 6,
         "code_version": 0,
         "reviewed_version": 0,
-        "status": ""
-    }, config={"recursion_limit": 20})
+        "status": "pending",
+    })
+
+    result = graph.invoke(initial_state, config={"recursion_limit": 20})
 
     print(f"\nStatus: {result['status']}")
     print(f"Specialist executions: {result['attempts']}")

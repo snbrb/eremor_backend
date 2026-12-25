@@ -1,7 +1,8 @@
 from  langchain.agents import create_agent
+from pydantic import BaseModel
 from ..langchain.utils.shared import model
 from .tools import get_architecture_rules,get_coding_standards,get_testing_standards
-
+from langchain_core.runnables import RunnableConfig
 
 architect_agent = create_agent(
     model=model,
@@ -23,18 +24,30 @@ developer_agent = create_agent(
     """
 )
 
+class ReviewResult(BaseModel):
+    approved: bool
+    problems: list[str]  # must be fixed
+    suggestions: list[str]  # optional improvements
+    blocking_issues: list[str]
+
+
+
 testing_agent = create_agent(
     model=model, tools=[get_testing_standards],
+    response_format=ReviewResult,
     system_prompt="""
      You are a software quality assurance. 
-     look into the code and test with it
+     Review the code. You cannot execute it, so never claim that tests passed.
+     Put defects and broken rules that must be fixed in problems.
+     Put optional improvements in suggestions.
+     Set approved to true when there are no problems, even if there are suggestions.
     """
 )
 
 
 
 TASK = "Implement a user registration API using FastAPI"
-CONFIG = {"recursion_limit": 10}
+CONFIG : RunnableConfig = {"recursion_limit": 10}
 
 
 
@@ -46,6 +59,14 @@ def run_agent(agent, prompt):
     return result["messages"][-1].text
 
 
+def run_review(prompt) -> ReviewResult:
+    result = testing_agent.invoke(
+        {"messages": [{"role": "user", "content": prompt}]},
+        config=CONFIG,
+    )
+    return result["structured_response"]
+
+
 def execute_request():
     design = run_agent(architect_agent, TASK)
 
@@ -54,8 +75,7 @@ def execute_request():
         f"{TASK}\n\nFollow this design:\n{design}",
     )
 
-    review = run_agent(
-        testing_agent,
+    review = run_review(
         f"{TASK}\n\nReview and test this code:\n{code}",
     )
 
