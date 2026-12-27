@@ -11,21 +11,21 @@ async def main():
 
     async with Client(server) as client:
         tools = await client.list_tools()
+        await execute_tool(
+            "search_knowledge_base",
+            client,
+            {"query": "React useEffect rules", "top_k": 3}
+        )
 
-        for tool in tools.tools:
-            print(f"Tool: {tool.name}")
-
-            print(tool.input_schema)
-            await execute_tool(tool.name, client=client)
+        
 
 
-async def execute_tool(tool_name: str, client: Client):
-    
-    result = await client.call_tool(
-    tool_name,
-    {"a": 5, "b": 8},
-)
-
+async def execute_tool(
+    tool_name: str,
+    client: Client,
+    arguments: dict
+):
+    result = await client.call_tool(tool_name, arguments)
     print(result.structured_content)        
 
 if __name__ == "__main__":

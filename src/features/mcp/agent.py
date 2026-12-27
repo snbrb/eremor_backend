@@ -24,7 +24,7 @@ config = {
 async def main():
     async with MCPAdapter(config) as adapter:
         tools = await adapter.list_tools()
-        print(tools)
+    
 
         agent = create_agent(
             model = model,
@@ -35,7 +35,11 @@ async def main():
         "messages": [
             {
                 "role": "user",
-                "content": "Multiply 5 by 8, then add 10."
+                "content": (
+                    "Can I use React useEffect to calculate derived state? "
+                    "Answer using Eremor's engineering documentation "
+                    "and cite your sources."
+                )
             }
         ]
         }, config={"recursion_limit": 20})
@@ -47,11 +51,3 @@ async def main():
 if __name__ == "__main__":
     asyncio.run(main())
 
-
-# Complete the remaining implementation yourself.
-
-# Inside main():
-# 1. Create a LangChain agent using our existing model.
-# 2. Pass the discovered tools to create_agent().
-# 3. Execute the agent using await agent.ainvoke().
-# 4. Print the final response.
