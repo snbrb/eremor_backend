@@ -1,22 +1,31 @@
 import asyncio
-
-from langchain.agents import create_agent
 from langchain.mcp import MCPAdapter
 from ..langchain.utils.shared import model
 from langchain.agents import create_agent
 
 
 
+# config = {
+#     "mcpServers": {
+#         "eremor": {
+#             "command": "uv",
+#             "args": [
+#                 "run",
+#                 "python",
+#                 "-m",
+#                 "src.features.mcp.server"
+#             ]
+#         }
+#     }
+# }
+
 config = {
     "mcpServers": {
         "eremor": {
-            "command": "uv",
-            "args": [
-                "run",
-                "python",
-                "-m",
-                "src.features.mcp.server"
-            ]
+            "url": "http://127.0.0.1:8000/mcp"
+        },
+        "calculator": {
+            "url": "http://127.0.0.1:8001/mcp"
         }
     }
 }
@@ -36,9 +45,8 @@ async def main():
             {
                 "role": "user",
                 "content": (
-                    "Can I use React useEffect to calculate derived state? "
-                    "Answer using Eremor's engineering documentation "
-                    "and cite your sources."
+                    "Explain Eremor's rules regarding React useEffect, "
+                    "and calculate 25 multiplied by 8."
                 )
             }
         ]
