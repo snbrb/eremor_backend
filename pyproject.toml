@@ -19,4 +19,5 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",
     "uvicorn[standard]>=0.56.0",
+    "rich>=15.0.0",
 ]

@@ -1,13 +1,20 @@
 import asyncio
-
+import os
+from dotenv import load_dotenv
 from mcp import Client, StdioServerParameters
-
 from mcp.types import TextResourceContents, BlobResourceContents
+from mcp.client.oauth import BearerAuth
+
+
+load_dotenv()
+
+auth = BearerAuth(os.environ["EREMOR_MCP_READER_TOKEN"])
+
 
 def log_lines(message : str ):
     print("\n\n\n")
     print("\n\n\n")
-    print(message)
+    print(message) 
     print("\n\n\n")
     print("\n\n\n")
 
@@ -19,11 +26,11 @@ async def main():
 
     server = "http://127.0.0.1:8000/mcp"
 
-    async with Client(server) as client:
+    async with Client(server, auth=auth) as client:
         tools = await client.list_tools()
         resources = await client.list_resources()
         prompts = await client.list_prompts()
-        log_lines("start")
+        #log_lines("start")
        
         for prompt in prompts.prompts:
             print(prompt.name)
@@ -31,7 +38,7 @@ async def main():
             print(prompt.arguments)
 
 
-        log_lines("architecture_review: get_prompt")
+        #log_lines("architecture_review: get_prompt")
 
         result = await client.get_prompt(
             "architecture_review",
@@ -41,8 +48,8 @@ async def main():
             }
         )
 
-        log_lines("architecture_review: response")
-        print(result.messages)
+        #log_lines("architecture_review: response")
+        #print(result.messages)
         # for resource in resources.resources:
         #     print(resource.uri)
         
@@ -55,7 +62,7 @@ async def main():
         #     print("\n\n\n")
         #     print(rules_text)
 
-        print("\n\n\n")
+        #print("\n\n\n")
         await execute_tool(
             "search_knowledge_base",
             client,
