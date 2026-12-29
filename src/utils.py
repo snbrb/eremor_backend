@@ -15,6 +15,8 @@ console = Console()
 
 
 def display_messages(messages):
+
+    
     for message in messages:
 
         if isinstance(message, HumanMessage):
@@ -54,3 +56,18 @@ def display_messages(messages):
                     border_style="cyan"
                 )
             )
+
+
+def main(divide_by: int ):
+    try:
+        result = 10 / divide_by
+    except ZeroDivisionError:
+        print("Can't divide by zero")
+        return 0
+    else:
+        print("else section")
+    finally:
+        print("always print finally in exp and not in exp and in else")
+
+if __name__ == "__main__":
+    main(0)
