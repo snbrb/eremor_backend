@@ -148,22 +148,114 @@ def bm25_term_score(
     )
 
 
+class BM25SearchEngine:
+
+    def __init__(
+        self,
+        documents: list[str],
+        k1: float = 1.5,
+        b: float = 0.75
+    ):
+        self.documents = documents.copy()
+        self.k1 = k1
+        self.b = b
+
+        self.total_documents = len(documents)
+
+        self.index = build_inverted_index(documents)
+
+        self.document_lengths = calculate_document_lengths(
+            documents
+        )
+
+        self.avgdl = average_document_length(
+            self.document_lengths
+        )
+
+
+    def get_candidates(self, query: str) -> set[int]:
+        query_tokenize = tokenize(query)
+        candidates: set[int] = set()
+
+        for token in query_tokenize:
+            if token in self.index:
+                # .keys() grabs the document IDs (e.g., 1 from {1: 2})
+                candidates.update(self.index[token].keys())
+
+        return candidates
+
+
+    def score_document(
+    self,
+    doc_id: int,
+    query: str
+) -> float:
+         document_length = self.document_lengths[doc_id]
+         score = 0.0
+
+         for token in tokenize(query):
+            postings = self.index.get(token, {})
+
+            tf = postings.get(doc_id, 0)
+            if tf == 0:
+                continue
+            df = len(postings)
+
+            score += bm25_term_score(
+                tf,
+                df,
+                self.total_documents,
+                document_length,
+                self.avgdl,
+                self.k1,
+                self.b,
+            )
+
+         return score
+
+
+# 1. Get candidate document IDs.
+# 2. Calculate the score for each candidate.
+# 3. Store the document and its score as a tuple.
+# 4. Sort by score in descending order.
+# 5. Return the top k results.
+
+    def search(
+    self,
+    query: str,
+    top_k: int = 3
+) -> list[tuple[str, float]]:
+
+        candidates = self.get_candidates(query)
+        searched: list[tuple[str, float]] = []
+
+        for doc_id in candidates:
+            score = self.score_document(doc_id, query)
+            searched.append((self.documents[doc_id], score))
+
+        searched.sort(key=lambda x: x[1], reverse=True)
+
+        return searched[:top_k]
+
+
+
+
 if __name__ == "__main__":
 
     documents = [
-    "python python python backend",
-    "react react frontend",
-    "python fastapi backend"
+        "python python python backend",
+        "react react frontend",
+        "python fastapi backend"
     ]
-    indexes = build_inverted_index(documents)
-    print(indexes)
 
-    # same TF, different lengths: shorter documents score higher
-    for length in (50, 100, 150):
-        print(
-            length,
-            length_normalization(length, avgdl=100),
-            saturated_tf(3, length, avgdl=100),
-        )
-    query = "python backend"
+    engine = BM25SearchEngine(documents)
+    engine = BM25SearchEngine(documents)
+
+    print(engine.search("python backend"))
+    print(engine.search("react frontend"))
+    print(engine.search("flutter"))
+
+    # print(engine.index)
+    # print(engine.document_lengths)
+    # print(engine.avgdl)
     
