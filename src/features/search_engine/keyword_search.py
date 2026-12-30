@@ -7,6 +7,15 @@ import math
 # (?:...)	Non-capturing group
 # "*"	Zero or more repetitions
 
+STOPWORDS = frozenset({
+    "a", "an", "the",
+    "is", "am", "are", "was", "were", "be", "been", "being",
+    "and", "of", "as", "at", "by",
+    "this", "that", "these", "those",
+    "has", "have", "had",
+})
+
+STOPWORDS = STOPWORDS.union({"to", "in", "for"})
 
 def tf_idf(
     document: str,
@@ -58,7 +67,8 @@ def normalized_tf(document: str, term: str) -> float:
 
 
 def tokenize(text: str) -> list[str]:
-    return re.findall(r"\w+(?:-\w+)*", text.lower())
+    words = re.findall(r"[a-z0-9]+", text.lower())   
+    return [w for w in words if w not in STOPWORDS]
 
 
 def term_frequency(document: str, term: str) -> int:
@@ -247,6 +257,8 @@ if __name__ == "__main__":
         "react react frontend",
         "python fastapi backend"
     ]
+
+    print(tokenize("introduction to the python programming as well as typescript"))
 
     engine = BM25SearchEngine(documents)
     engine = BM25SearchEngine(documents)
