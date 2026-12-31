@@ -14,8 +14,7 @@ def hybrid_search(
     # Step 1: BM25 candidates
     bm25_results = bm25_engine.search(query, top_k=candidate_k)
 
-    # Step 2: semantic candidates
-    document_embeddings = indexed_documents(documents)
+    # Step 2: semantic candidates, using the embeddings indexed once above
     # -1.0 is the lowest cosine similarity, so nothing is filtered out
     semantic_results = search(
         query, documents, document_embeddings,

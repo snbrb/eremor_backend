@@ -33,8 +33,6 @@ def search(query: str,
     
     scores = document_embeddings @ query_embedding  #dot_product(query_embedding, emb)
     
-    print(np.shape(scores))
-
     similarities = [(doc, score) for doc, score in zip(documents, scores) if score >= min_similarity]
     similarities.sort(key=lambda x: x[1], reverse=True)
     return similarities[:top_k]
